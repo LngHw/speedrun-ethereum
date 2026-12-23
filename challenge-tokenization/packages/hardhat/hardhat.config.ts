@@ -77,7 +77,8 @@ export default defineConfig({
     },
     sepolia: {
       type: "http",
-      url: `https://eth-sepolia.g.alchemy.com/v2/${providerApiKey}`,
+      // Alchemy rejects the template's shared API key, so use a public RPC
+      url: "https://ethereum-sepolia-rpc.publicnode.com",
       accounts: [deployerPrivateKey],
     },
     optimism: {

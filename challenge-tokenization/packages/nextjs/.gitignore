@@ -38,6 +38,3 @@ yarn-error.log*
 next-env.d.ts
 
 ipfs-upload.config.json
-
-.vercel
-.env*

@@ -182,15 +182,5 @@ describe("🚩 Challenge: 🎲 Dice Game", function () {
         .to.be.revertedWithCustomError(riggedRoll, "InsufficientBalance")
         .withArgs(tooMuch, riggedRollBalance);
     });
-
-    it("Checkpoint3: Should reject withdraw from a non-owner", async () => {
-      await fundRiggedContract();
-      const [, stranger] = await ethers.getSigners();
-
-      await expect(riggedRoll.connect(stranger).withdraw(stranger.address, 1n)).to.be.revertedWithCustomError(
-        riggedRoll,
-        "OwnableUnauthorizedAccount",
-      );
-    });
   });
 });

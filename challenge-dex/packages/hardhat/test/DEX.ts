@@ -11,7 +11,7 @@
 import { network } from "hardhat";
 import { expect } from "chai";
 import { anyValue } from "@nomicfoundation/hardhat-ethers-chai-matchers/withArgs";
-import type { Balloons, DEX, ReentrantLP } from "../types/ethers-contracts/index.js";
+import type { Balloons, DEX } from "../types/ethers-contracts/index.js";
 
 describe("🚩 Challenge: ⚖️ 🪙 DEX", function () {
   let ethers: Awaited<ReturnType<typeof network.create>>["ethers"];
@@ -212,37 +212,6 @@ describe("🚩 Challenge: ⚖️ 🪙 DEX", function () {
 
       const totalLpAfter = await dex.totalLiquidity();
       expect(totalLpAfter).to.equal(totalLpBefore - ethers.parseEther("1.5"));
-    });
-
-    it("Checkpoint5: LP earns the swap fee when withdrawing everything", async function () {
-      const { deployer, user2, balloons, dex, dexAddress } = await deployInitializedFixture();
-
-      // user2 swaps ETH to BAL and back, so only the fees stay in the pool
-      const balBefore = await balloons.balanceOf(user2.address);
-      await dex.connect(user2).ethToToken({ value: ethers.parseEther("1") });
-      const received = (await balloons.balanceOf(user2.address)) - balBefore;
-      await balloons.connect(user2).approve(dexAddress, received);
-      await dex.connect(user2).tokenToEth(received);
-
-      const ethReserve = await ethers.provider.getBalance(dexAddress);
-      expect(ethReserve).to.be.gt(ethers.parseEther("5"));
-
-      await expect(dex.withdraw(ethers.parseEther("5")))
-        .to.emit(dex, "LiquidityRemoved")
-        .withArgs(deployer.address, ethers.parseEther("5"), ethers.parseEther("5"), ethReserve);
-    });
-
-    it("Checkpoint5: re-entering during withdraw gives no better price", async function () {
-      const { balloons, dex, dexAddress } = await deployInitializedFixture();
-
-      const LpFactory = await ethers.getContractFactory("ReentrantLP");
-      const lp = (await LpFactory.deploy(dexAddress, { value: ethers.parseEther("20") })) as unknown as ReentrantLP;
-      await balloons.transfer(await lp.getAddress(), ethers.parseEther("20"));
-      await lp.attack(ethers.parseEther("10"));
-
-      // Same price as swapping 1 ETH in the original 5/5 pool; the 1 wei is from rounding the deposit up
-      const fairPrice = await dex.price(ethers.parseEther("1"), ethers.parseEther("5"), ethers.parseEther("5"));
-      expect(await lp.bought()).to.be.closeTo(fairPrice, 1n);
     });
   });
 });

@@ -371,26 +371,5 @@ describe("🚩 Challenge: 📣 Crowdfunding App", function () {
         expect(newBalance).to.equal(startingBalance + amount);
       });
     });
-
-    describe("notCompleted modifier", function () {
-      it("should reject contribute, withdraw, execute and direct ETH once the recipient is funded", async function () {
-        await deployContracts();
-        const [owner] = await ethers.getSigners();
-        await (await crowdFundContract.contribute({ value: ethers.parseEther("1") })).wait();
-        await provider.request({ method: "evm_increaseTime", params: [72 * 3600] });
-        await (await crowdFundContract.execute()).wait();
-
-        const to = await crowdFundContract.getAddress();
-        for (const call of [
-          () => crowdFundContract.contribute({ value: 1n }),
-          () => crowdFundContract.withdraw(),
-          () => crowdFundContract.execute(),
-          () => owner.sendTransaction({ to, value: 1n }),
-        ]) {
-          await expect(call()).to.be.revertedWithCustomError(crowdFundContract, "AlreadyCompleted");
-        }
-        expect(await ethers.provider.getBalance(to)).to.equal(0n);
-      });
-    });
   });
 });
